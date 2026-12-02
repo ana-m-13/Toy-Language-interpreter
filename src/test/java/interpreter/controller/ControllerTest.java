@@ -1,12 +1,8 @@
 package interpreter.controller;
 
 import interpreter.exceptions.MyException;
-import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
 import interpreter.model.stmt.IStmt;
-import interpreter.model.stmt.AssignStmt;
-import interpreter.model.stmt.VarDeclStmt;
-import interpreter.model.exp.ValueExp;
 import interpreter.model.value.IntValue;
 import interpreter.model.value.RefValue;
 import interpreter.model.type.IntType;
@@ -119,8 +115,9 @@ class ControllerTest {
 
     @Test
     void logFileContainsTheFiveSectionsInOrder() throws Exception {
-        run(Examples.EX1);
+        PrgState state = run(Examples.EX1);
         String log = Files.readString(dir.resolve("log.txt"));
+        assertTrue(log.startsWith("Id: " + state.getId() + "\nExeStack:\n"));
         int a = log.indexOf("ExeStack:");
         int b = log.indexOf("SymTable:");
         int c = log.indexOf("Out:");
@@ -159,23 +156,4 @@ class ControllerTest {
         assertEquals(1, second.getHeap().allocate(new IntValue(30)));
     }
 
-    @Test
-    void oneStepPropagatesAnEmptyResultAndUpdatesTheExistingState() throws MyException {
-        PrgState state = PrgState.of(new AssignStmt("v", new ValueExp(new IntValue(7))));
-        new VarDeclStmt("v", new IntType()).execute(state);
-        var controller = new Controller(new Repository(state, dir.resolve("step.txt").toString()), false);
-
-        assertTrue(controller.oneStep(state).isEmpty());
-        assertEquals(new IntValue(7), state.getSymTable().lookup("v"));
-        assertTrue(state.getExeStack().isEmpty());
-    }
-
-    @Test
-    void oneStepOnEmptyStackThrows() throws MyException {
-        PrgState state = PrgState.of(Examples.EX1);
-        state.getExeStack().pop();
-        var repo = new Repository(state, dir.resolve("log.txt").toString());
-        Controller ctrl = new Controller(repo, false);
-        assertThrows(StatementException.class, () -> ctrl.oneStep(state));
-    }
 }

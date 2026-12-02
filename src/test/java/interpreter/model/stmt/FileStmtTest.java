@@ -41,11 +41,13 @@ class FileStmtTest {
 
     @Test
     void readGivesTheNextNumberThenZeroAtTheEnd() throws MyException {
-        new OpenRFileStmt(file).execute(state);
-        new ReadFileStmt(file, "x").execute(state);
+        assertTrue(new OpenRFileStmt(file).execute(state).isEmpty());
+        assertTrue(new ReadFileStmt(file, "x").execute(state).isEmpty());
         assertEquals(new IntValue(7), state.getSymTable().lookup("x"));
-        new ReadFileStmt(file, "x").execute(state);
+        assertTrue(new ReadFileStmt(file, "x").execute(state).isEmpty());
         assertEquals(new IntValue(0), state.getSymTable().lookup("x"));
+        assertTrue(new CloseRFileStmt(file).execute(state).isEmpty());
+        assertTrue(state.getFileTable().toMap().isEmpty());
     }
 
     @Test

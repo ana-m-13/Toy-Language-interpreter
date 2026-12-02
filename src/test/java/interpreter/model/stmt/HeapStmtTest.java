@@ -36,7 +36,7 @@ class HeapStmtTest {
         var stmt = new WriteHeapStmt("v", new ArithExp(ArithOp.ADD,
                 new ReadHeapExp(new VarExp("v")), new ValueExp(new IntValue(10))));
 
-        assertSame(state, stmt.execute(state));
+        assertTrue(stmt.execute(state).isEmpty());
 
         assertEquals(Map.of(1, new IntValue(30)), state.getHeap().getContent());
         assertEquals(new RefValue(1, new IntType()), state.getSymTable().lookup("v"));
@@ -138,7 +138,7 @@ class HeapStmtTest {
     void newAllocatesAtAddressOneAndUpdatesTheVariable() throws MyException {
         var stmt = new NewStmt("v", new ValueExp(new IntValue(20)));
 
-        assertSame(state, stmt.execute(state));
+        assertTrue(stmt.execute(state).isEmpty());
         assertEquals(new RefValue(1, new IntType()), state.getSymTable().lookup("v"));
         assertEquals(new IntValue(20), state.getHeap().get(1));
         assertEquals("new(v, 20)", stmt.toString());

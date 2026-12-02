@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 public final class GarbageCollector {
     private GarbageCollector() {}
 
-    /** Finds existing heap locations reachable from the symbol-table roots. */
+
     public static Set<Integer> reachableAddresses(Set<Integer> roots, Map<Integer, IValue> heap) {
         Set<Integer> reachable = new HashSet<>();
         var pending = new ArrayDeque<>(roots);
@@ -36,7 +36,6 @@ public final class GarbageCollector {
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
     }
 
-    /** The addresses referred to directly by reference values in the symbol table. */
     public static Set<Integer> getAddrFromSymTable(Collection<IValue> symTableValues) {
         return symTableValues.stream()
                 .filter(value -> value instanceof RefValue)
@@ -44,7 +43,6 @@ public final class GarbageCollector {
                 .collect(Collectors.toSet());
     }
 
-    /** UNSAFE: does not preserve locations reachable only through other heap locations. */
     public static Map<Integer, IValue> unsafeGarbageCollector(Set<Integer> symTableAddr,
                                                             Map<Integer, IValue> heap) {
         return heap.entrySet().stream()

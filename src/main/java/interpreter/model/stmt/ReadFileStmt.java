@@ -3,6 +3,7 @@ package interpreter.model.stmt;
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
+import java.util.Optional;
 import interpreter.model.exp.IExp;
 import interpreter.model.type.IntType;
 import interpreter.model.value.IntValue;
@@ -12,7 +13,7 @@ import java.io.IOException;
 
 public record ReadFileStmt(IExp exp, String varName) implements IStmt {
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         var symTable = state.getSymTable();
         if (!symTable.isDefined(varName))
             throw new StatementException("readFile: variable " + varName + " is not declared");
@@ -36,7 +37,7 @@ public record ReadFileStmt(IExp exp, String varName) implements IStmt {
         } catch (NumberFormatException e) {
             throw new StatementException("readFile: non-integer line in " + fileName);
         }
-        return state;
+        return Optional.empty();
     }
 
     @Override public String toString() { return "readFile(" + exp + ", " + varName + ")"; }

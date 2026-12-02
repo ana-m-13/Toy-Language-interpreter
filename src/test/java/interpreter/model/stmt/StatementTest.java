@@ -24,6 +24,33 @@ class StatementTest {
     }
 
     @Test
+    void nopReturnsNoChildAndLeavesTheStateUnchanged() throws MyException {
+        assertTrue(new NopStmt().execute(state).isEmpty());
+        assertTrue(state.getExeStack().isEmpty());
+        assertTrue(state.getSymTable().toMap().isEmpty());
+        assertTrue(state.getOut().toList().isEmpty());
+        assertTrue(state.getHeap().getContent().isEmpty());
+    }
+
+    @Test
+    void compoundReturnsNoChildAndSchedulesBothStatements() throws MyException {
+        IStmt first = new NopStmt();
+        IStmt second = new PrintStmt(new ValueExp(new IntValue(2)));
+
+        assertTrue(new CompStmt(first, second).execute(state).isEmpty());
+        assertSame(first, state.getExeStack().pop());
+        assertSame(second, state.getExeStack().pop());
+        assertTrue(state.getExeStack().isEmpty());
+    }
+
+    @Test
+    void printReturnsNoChildAndAppendsTheValue() throws MyException {
+        assertTrue(new PrintStmt(new ValueExp(new IntValue(7))).execute(state).isEmpty());
+        assertEquals(new IntValue(7), state.getOut().get(0));
+        assertEquals(1, state.getOut().size());
+    }
+
+    @Test
     void referenceDeclarationsStartWithNullAddresses() throws MyException {
         new VarDeclStmt("v", new RefType(new IntType())).execute(state);
         new VarDeclStmt("a", new RefType(new RefType(new IntType()))).execute(state);
@@ -35,7 +62,7 @@ class StatementTest {
     @Test
     void varDeclAndRedeclarionThrows() throws MyException {
         IStmt decl = new VarDeclStmt("x", new IntType());
-        decl.execute(state);
+        assertTrue(decl.execute(state).isEmpty());
         assertEquals(new IntValue(0), state.getSymTable().lookup("x"));
         assertThrows(StatementException.class, () -> decl.execute(state));
     }
@@ -43,7 +70,7 @@ class StatementTest {
     @Test
     void assignValidUndeclaredAndTypeMismatch() throws MyException {
         new VarDeclStmt("x", new IntType()).execute(state);
-        new AssignStmt("x", new ValueExp(new IntValue(5))).execute(state);
+        assertTrue(new AssignStmt("x", new ValueExp(new IntValue(5))).execute(state).isEmpty());
         assertEquals(new IntValue(5), state.getSymTable().lookup("x"));
         assertThrows(StatementException.class,
                 () -> new AssignStmt("y", new ValueExp(new IntValue(1))).execute(state));
@@ -55,7 +82,7 @@ class StatementTest {
     void ifStmtBranchesAndNonBoolConditionThrows() throws MyException {
         IStmt thenBranch = new PrintStmt(new ValueExp(new IntValue(1)));
         IStmt elseBranch = new PrintStmt(new ValueExp(new IntValue(2)));
-        new IfStmt(new ValueExp(new BoolValue(true)), thenBranch, elseBranch).execute(state);
+        assertTrue(new IfStmt(new ValueExp(new BoolValue(true)), thenBranch, elseBranch).execute(state).isEmpty());
         assertEquals(thenBranch, state.getExeStack().pop());
         assertThrows(StatementException.class,
                 () -> new IfStmt(new ValueExp(new IntValue(1)), thenBranch, elseBranch).execute(state));

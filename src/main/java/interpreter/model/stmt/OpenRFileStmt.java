@@ -3,6 +3,7 @@ package interpreter.model.stmt;
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
+import java.util.Optional;
 import interpreter.model.exp.IExp;
 import interpreter.model.value.StringValue;
 import java.io.BufferedReader;
@@ -11,7 +12,7 @@ import java.io.IOException;
 
 public record OpenRFileStmt(IExp exp) implements IStmt {
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state) throws MyException {
         if (!(exp.eval(state.getSymTable(), state.getHeap()) instanceof StringValue(String fileName)))
             throw new StatementException("openRFile: " + exp + " is not a string");
 
@@ -25,7 +26,7 @@ public record OpenRFileStmt(IExp exp) implements IStmt {
         } catch (IOException e) {
             throw new StatementException("openRFile: cannot open " + fileName + ": " + e.getMessage());
         }
-        return state;
+        return Optional.empty();
     }
 
     @Override public String toString() { return "openRFile(" + exp + ")"; }

@@ -67,7 +67,7 @@ class WhileStmtTest {
         var loop = new WhileStmt(new ValueExp(new BoolValue(true)), body);
         PrgState state = PrgState.of(following);
 
-        assertSame(state, loop.execute(state));
+        assertTrue(loop.execute(state).isEmpty());
 
         assertSame(body, state.getExeStack().pop());
         assertSame(loop, state.getExeStack().pop());

@@ -134,7 +134,7 @@ class ControllerTest {
             state.getHeap().allocate(new IntValue(value * 10));
         }
         var repo = new Repository(state, dir.resolve("heap-log.txt").toString());
-        repo.logPrgStateExec();
+        repo.logPrgStateExec(state);
 
         String log = Files.readString(dir.resolve("heap-log.txt"));
         var expectedHeap = new StringBuilder("Heap:\n");

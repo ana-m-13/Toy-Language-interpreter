@@ -14,17 +14,18 @@ public class Controller {
     }
 
     public void allStep() throws MyException {
-        PrgState prg = repo.getCrtPrg();
-        repo.logPrgStateExec();
-        display(prg);
-        while (prg.isNotCompleted()) {
-            prg.oneStep();
-            repo.logPrgStateExec();
-            prg.getHeap().setContent(GarbageCollector.safeGarbageCollector(
-                    GarbageCollector.getAddrFromSymTable(prg.getSymTable().toMap().values()),
-                    prg.getHeap().getContent()));
-            repo.logPrgStateExec();
+        for (PrgState prg : repo.getPrgList()) {
+            repo.logPrgStateExec(prg);
             display(prg);
+            while (prg.isNotCompleted()) {
+                prg.oneStep();
+                repo.logPrgStateExec(prg);
+                prg.getHeap().setContent(GarbageCollector.safeGarbageCollector(
+                        GarbageCollector.getAddrFromSymTable(prg.getSymTable().toMap().values()),
+                        prg.getHeap().getContent()));
+                repo.logPrgStateExec(prg);
+                display(prg);
+            }
         }
     }
 

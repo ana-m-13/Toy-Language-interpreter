@@ -11,14 +11,14 @@ public class MyHeap implements IHeap {
     private int nextFree = 1;
 
     @Override
-    public int allocate(IValue value) {
+    public synchronized int allocate(IValue value) {
         int address = nextFree++;
         heap.put(address, value);
         return address;
     }
 
     @Override
-    public IValue get(int address) throws ADTException {
+    public synchronized IValue get(int address) throws ADTException {
         if (!isDefined(address)) {
             throw new ADTException("heap address " + address + " is not defined");
         }
@@ -26,7 +26,7 @@ public class MyHeap implements IHeap {
     }
 
     @Override
-    public void update(int address, IValue value) throws ADTException {
+    public synchronized void update(int address, IValue value) throws ADTException {
         if (!isDefined(address)) {
             throw new ADTException("heap address " + address + " is not defined");
         }
@@ -34,22 +34,22 @@ public class MyHeap implements IHeap {
     }
 
     @Override
-    public boolean isDefined(int address) {
+    public synchronized boolean isDefined(int address) {
         return heap.containsKey(address);
     }
 
     @Override
-    public Map<Integer, IValue> getContent() {
+    public synchronized Map<Integer, IValue> getContent() {
         return Map.copyOf(heap);
     }
 
     @Override
-    public void setContent(Map<Integer, IValue> content) {
+    public synchronized void setContent(Map<Integer, IValue> content) {
         heap = new HashMap<>(content);
     }
 
     @Override
-    public String toString() {
+    public synchronized String toString() {
         return new TreeMap<>(heap).toString();
     }
 }

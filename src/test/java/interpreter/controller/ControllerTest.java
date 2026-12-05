@@ -21,7 +21,7 @@ class ControllerTest {
     @TempDir
     Path dir;
 
-    private PrgState run(IStmt program) throws MyException {
+    private PrgState run(IStmt program) throws MyException, InterruptedException {
         PrgState state = PrgState.of(program);
         var repo = new Repository(state, dir.resolve("log.txt").toString());
         new Controller(repo, false).allStep();
@@ -29,7 +29,7 @@ class ControllerTest {
     }
 
     @Test
-    void example6AllocatesAndPrintsReferences() throws MyException {
+    void example6AllocatesAndPrintsReferences() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX6);
         assertEquals(List.of(new RefValue(1, new IntType()),
                 new RefValue(2, new RefType(new IntType()))), state.getOut().toList());
@@ -41,7 +41,7 @@ class ControllerTest {
     }
 
     @Test
-    void example7ReadsNestedHeapValues() throws MyException {
+    void example7ReadsNestedHeapValues() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX7);
         assertEquals(List.of(new IntValue(20), new IntValue(25)), state.getOut().toList());
         assertEquals(Map.of(1, new IntValue(20), 2, new RefValue(1, new IntType())),
@@ -50,7 +50,7 @@ class ControllerTest {
     }
 
     @Test
-    void example8UpdatesTheHeap() throws MyException {
+    void example8UpdatesTheHeap() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX8);
         assertEquals(List.of(new IntValue(20), new IntValue(35)), state.getOut().toList());
         assertEquals(Map.of(1, new IntValue(30)), state.getHeap().getContent());
@@ -58,7 +58,7 @@ class ControllerTest {
     }
 
     @Test
-    void example9PreservesIndirectlyReachableValues() throws MyException {
+    void example9PreservesIndirectlyReachableValues() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX9);
         assertEquals(List.of(new IntValue(20)), state.getOut().toList());
         assertEquals(Map.of(1, new IntValue(20), 2, new RefValue(1, new IntType()), 3, new IntValue(30)),
@@ -67,7 +67,7 @@ class ControllerTest {
     }
 
     @Test
-    void example10CountsDownToZero() throws MyException {
+    void example10CountsDownToZero() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX10);
         assertEquals(List.of(new IntValue(4), new IntValue(3), new IntValue(2),
                 new IntValue(1), new IntValue(0)), state.getOut().toList());
@@ -76,21 +76,21 @@ class ControllerTest {
     }
 
     @Test
-    void example1PrintsTwo() throws MyException {
+    void example1PrintsTwo() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX1);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(2), state.getOut().get(0));
     }
 
     @Test
-    void example2PrintsEighteen() throws MyException {
+    void example2PrintsEighteen() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX2);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(18), state.getOut().get(0));
     }
 
     @Test
-    void example3PrintsTwo() throws MyException {
+    void example3PrintsTwo() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX3);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(2), state.getOut().get(0));
@@ -107,7 +107,7 @@ class ControllerTest {
     }
 
     @Test
-    void example5PrintsFive() throws MyException {
+    void example5PrintsFive() throws MyException, InterruptedException {
         PrgState state = run(Examples.EX5);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(5), state.getOut().get(0));

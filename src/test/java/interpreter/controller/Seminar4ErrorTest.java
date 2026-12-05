@@ -16,7 +16,7 @@ class Seminar4ErrorTest {
     @TempDir
     Path dir;
 
-    private PrgState run(IStmt program) throws MyException {
+    private PrgState run(IStmt program) throws MyException, InterruptedException {
         PrgState state = PrgState.of(program);
         var repo = new Repository(state, dir.resolve("error_log.txt").toString());
         new Controller(repo, false).allStep();

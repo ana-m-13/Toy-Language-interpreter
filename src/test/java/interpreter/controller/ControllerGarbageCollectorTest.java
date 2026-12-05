@@ -74,12 +74,12 @@ class ControllerGarbageCollectorTest {
                 parent.getHeap().getContent());
         assertFalse(parent.getHeap().isDefined(garbageAddress));
         String log = Files.readString(logPath);
-        assertTrue(log.contains("Heap:\n1 --> 20\n2 --> (1, int)\n3 --> 99\n"));
+        assertFalse(log.contains("3 --> 99\n"));
         assertTrue(log.endsWith("Heap:\n1 --> 20\n2 --> (1, int)\n" + System.lineSeparator()));
     }
 
     @Test
-    void controllerCollectsAndLogsBeforeAndAfterEveryStep() throws Exception {
+    void controllerCollectsBeforeRoundsAndLogsBeforeAndAfterEveryStep() throws Exception {
         PrgState state = PrgState.of(new CompStmt(new NopStmt(), new NopStmt()));
         state.getHeap().allocate(new IntValue(20));
         state.getHeap().allocate(new IntValue(30));
@@ -91,14 +91,32 @@ class ControllerGarbageCollectorTest {
 
         assertEquals(Map.of(2, new IntValue(30)), state.getHeap().getContent());
         String[] snapshots = Files.readString(logPath).split("ExeStack:\n");
-        // Initial state, then before/after collection for CompStmt and both NopStmts.
-        assertEquals(8, snapshots.length);
-        assertTrue(snapshots[1].contains("1 --> 20\n"));
-        assertTrue(snapshots[2].contains("1 --> 20\n"));
-        for (int i = 3; i < snapshots.length; i++) {
+        // Before/after each of three steps; collection happens before each round.
+        assertEquals(7, snapshots.length);
+        for (int i = 1; i < snapshots.length; i++) {
             assertFalse(snapshots[i].contains("1 --> 20\n"));
             assertTrue(snapshots[i].contains("2 --> 30\n"));
         }
+    }
+
+    @Test
+    void completedThreadsNoLongerKeepHeapLocationsAlive() throws Exception {
+        PrgState parent = PrgState.of(new NopStmt());
+        new VarDeclStmt("v", new RefType(new IntType())).execute(parent);
+        new NewStmt("v", new ValueExp(new IntValue(20))).execute(parent);
+        PrgState child = new ForkStmt(new CompStmt(new NopStmt(),
+                new PrintStmt(new ValueExp(new IntValue(0))))).execute(parent).orElseThrow();
+        new AssignStmt("v", new ValueExp(new RefValue(0, new IntType()))).execute(child);
+        var repo = new Repository(parent, dir.resolve("completed-roots.txt").toString());
+        repo.setPrgList(List.of(parent, child));
+
+        new Controller(repo, false).allStep();
+
+        assertFalse(parent.isNotCompleted());
+        assertFalse(child.isNotCompleted());
+        assertEquals(new RefValue(1, new IntType()), parent.getSymTable().lookup("v"));
+        assertTrue(parent.getHeap().getContent().isEmpty());
+        assertEquals(List.of(new IntValue(0)), parent.getOut().toList());
     }
 
     @Test

@@ -29,7 +29,7 @@ class WhileStmtTest {
     @TempDir
     Path dir;
 
-    private PrgState runCountdown(int initialValue) throws MyException {
+    private PrgState runCountdown(int initialValue) throws MyException, InterruptedException {
         var condition = new RelationalExp(Relop.GT, new VarExp("v"), new ValueExp(new IntValue(0)));
         var body = new CompStmt(new PrintStmt(new VarExp("v")),
                 new AssignStmt("v", new ArithExp(ArithOp.SUB,
@@ -45,17 +45,17 @@ class WhileStmtTest {
     }
 
     @Test
-    void falseConditionSkipsTheBodyAndContinuesAfterTheLoop() throws MyException {
+    void falseConditionSkipsTheBodyAndContinuesAfterTheLoop() throws MyException, InterruptedException {
         assertEquals(List.of(new IntValue(0)), runCountdown(0).getOut().toList());
     }
 
     @Test
-    void loopRunsOnce() throws MyException {
+    void loopRunsOnce() throws MyException, InterruptedException {
         assertEquals(List.of(new IntValue(1), new IntValue(0)), runCountdown(1).getOut().toList());
     }
 
     @Test
-    void loopReevaluatesItsConditionAfterEveryIteration() throws MyException {
+    void loopReevaluatesItsConditionAfterEveryIteration() throws MyException, InterruptedException {
         assertEquals(List.of(new IntValue(4), new IntValue(3), new IntValue(2),
                 new IntValue(1), new IntValue(0)), runCountdown(4).getOut().toList());
     }
@@ -98,7 +98,7 @@ class WhileStmtTest {
     }
 
     @Test
-    void conditionCanReadHeapValuesChangedByTheBody() throws MyException {
+    void conditionCanReadHeapValuesChangedByTheBody() throws MyException, InterruptedException {
         var condition = new RelationalExp(Relop.GT, new ReadHeapExp(new VarExp("v")),
                 new ValueExp(new IntValue(0)));
         var body = new WriteHeapStmt("v", new ArithExp(ArithOp.SUB,

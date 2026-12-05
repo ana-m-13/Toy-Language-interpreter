@@ -20,7 +20,8 @@ public class RunExampleCommand extends Command {
         executed = true;
         try {
             controller.allStep();
-        } catch (MyException e) {
+        } catch (MyException | InterruptedException e) {
+            if (e instanceof InterruptedException) Thread.currentThread().interrupt();
             System.out.println("Error: " + e.getMessage());
         }
     }

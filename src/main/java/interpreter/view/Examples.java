@@ -61,6 +61,21 @@ public class Examples {
                                     new VarExp("v"), new ValueExp(new IntValue(1)))))),
             new PrintStmt(new VarExp("v")));
 
+    // Ex11: int v; Ref int a; v = 10; new(a, 22);
+    // fork(wH(a, 30); v = 32; print(v); print(rH(a))); print(v); print(rH(a))
+    public static final IStmt EX11 = sequence(
+            new VarDeclStmt("v", new IntType()),
+            new VarDeclStmt("a", new RefType(new IntType())),
+            new AssignStmt("v", new ValueExp(new IntValue(10))),
+            new NewStmt("a", new ValueExp(new IntValue(22))),
+            new ForkStmt(sequence(
+                    new WriteHeapStmt("a", new ValueExp(new IntValue(30))),
+                    new AssignStmt("v", new ValueExp(new IntValue(32))),
+                    new PrintStmt(new VarExp("v")),
+                    new PrintStmt(new ReadHeapExp(new VarExp("a"))))),
+            new PrintStmt(new VarExp("v")),
+            new PrintStmt(new ReadHeapExp(new VarExp("a"))));
+
     // Ex1: int v; v = 2; print(v)
     public static final IStmt EX1 = new CompStmt(
             new VarDeclStmt("v", new IntType()),

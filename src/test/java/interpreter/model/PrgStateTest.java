@@ -4,7 +4,7 @@ import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.exp.ValueExp;
 import interpreter.model.stmt.AssignStmt;
-import interpreter.model.stmt.IStmt;
+import interpreter.support.ExecutableTestStmt;
 import interpreter.model.stmt.NopStmt;
 import interpreter.model.stmt.VarDeclStmt;
 import interpreter.model.type.IntType;
@@ -82,7 +82,7 @@ class PrgStateTest {
     @Test
     void oneStepReturnsTheOptionalStateProducedByTheStatement() throws MyException {
         PrgState child = PrgState.of(new NopStmt());
-        IStmt statement = parent -> {
+        ExecutableTestStmt statement = parent -> {
             assertTrue(parent.getExeStack().isEmpty());
             return Optional.of(child);
         };

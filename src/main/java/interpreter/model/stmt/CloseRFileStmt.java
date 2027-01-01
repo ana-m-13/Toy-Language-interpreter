@@ -1,4 +1,8 @@
 package interpreter.model.stmt;
+import interpreter.model.adt.IDictionary;
+import interpreter.model.type.IType;
+import interpreter.model.type.StringType;
+import interpreter.exceptions.TypeCheckException;
 
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
@@ -10,6 +14,13 @@ import java.io.BufferedReader;
 import java.io.IOException;
 
 public record CloseRFileStmt(IExp exp) implements IStmt {
+    @Override
+    public IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv) throws MyException {
+        if (!exp.typecheck(typeEnv).equals(new StringType()))
+            throw new TypeCheckException("closeRFile: " + exp + " is not a string");
+        return typeEnv;
+    }
+
     @Override
     public Optional<PrgState> execute(PrgState state) throws MyException {
         if (!(exp.eval(state.getSymTable(), state.getHeap()) instanceof StringValue(String fileName)))

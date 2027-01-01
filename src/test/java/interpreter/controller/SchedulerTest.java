@@ -1,6 +1,7 @@
 package interpreter.controller;
 
 import interpreter.exceptions.MyException;
+import interpreter.support.ExecutableTestStmt;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
 import interpreter.model.exp.ValueExp;
@@ -100,7 +101,7 @@ class SchedulerTest {
     void statesInTheSameRoundExecuteInParallelAndWorkersStopAfterSuccess() throws Exception {
         var bothStarted = new CountDownLatch(2);
         Set<Thread> workers = Collections.newSetFromMap(new ConcurrentHashMap<>());
-        IStmt barrier = state -> {
+        ExecutableTestStmt barrier = state -> {
             workers.add(Thread.currentThread());
             bothStarted.countDown();
             try {
@@ -144,7 +145,7 @@ class SchedulerTest {
     void interpreterErrorsAreUnwrappedAndWorkersStopAfterFailure() throws Exception {
         var worker = new AtomicReference<Thread>();
         var expected = new StatementException("statement failed");
-        PrgState main = PrgState.of(state -> {
+        PrgState main = PrgState.of((ExecutableTestStmt) state -> {
             worker.set(Thread.currentThread());
             throw expected;
         });
@@ -158,7 +159,7 @@ class SchedulerTest {
 
     @Test
     void unexpectedWorkerErrorsBecomeInterpreterErrors() {
-        PrgState main = PrgState.of(state -> {
+        PrgState main = PrgState.of((ExecutableTestStmt) state -> {
             throw new IllegalStateException("unexpected failure");
         });
         var controller = new Controller(new Repository(main, dir.resolve("unexpected.txt").toString()), false);
@@ -174,7 +175,7 @@ class SchedulerTest {
         var release = new CountDownLatch(1);
         var worker = new AtomicReference<Thread>();
         var failure = new AtomicReference<Exception>();
-        PrgState main = PrgState.of(state -> {
+        PrgState main = PrgState.of((ExecutableTestStmt) state -> {
             worker.set(Thread.currentThread());
             started.countDown();
             try {

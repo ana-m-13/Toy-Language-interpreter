@@ -1,4 +1,8 @@
 package interpreter.model.stmt;
+import interpreter.model.adt.IDictionary;
+import interpreter.model.type.IType;
+import interpreter.model.type.RefType;
+import interpreter.exceptions.TypeCheckException;
 
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
@@ -9,6 +13,18 @@ import interpreter.model.value.IValue;
 import interpreter.model.value.RefValue;
 
 public record WriteHeapStmt(String varName, IExp exp) implements IStmt {
+    @Override
+    public IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv) throws MyException {
+        if (!typeEnv.isDefined(varName))
+            throw new TypeCheckException("wH: variable " + varName + " is not declared");
+        IType typeVar = typeEnv.lookup(varName);
+        IType typeExp = exp.typecheck(typeEnv);
+        if (!typeVar.equals(new RefType(typeExp)))
+            throw new TypeCheckException("wH: the variable has type " + typeVar
+                    + ", the expression has type " + typeExp);
+        return typeEnv;
+    }
+
     @Override
     public Optional<PrgState> execute(PrgState state) throws MyException {
         var symTable = state.getSymTable();

@@ -1,4 +1,8 @@
 package interpreter.model.stmt;
+import interpreter.model.adt.IDictionary;
+import interpreter.model.type.IType;
+import interpreter.model.type.StringType;
+import interpreter.exceptions.TypeCheckException;
 
 import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
@@ -12,6 +16,17 @@ import java.io.BufferedReader;
 import java.io.IOException;
 
 public record ReadFileStmt(IExp exp, String varName) implements IStmt {
+    @Override
+    public IDictionary<String, IType> typecheck(IDictionary<String, IType> typeEnv) throws MyException {
+        if (!typeEnv.isDefined(varName))
+            throw new TypeCheckException("readFile: variable " + varName + " is not declared");
+        if (!typeEnv.lookup(varName).equals(new IntType()))
+            throw new TypeCheckException("readFile: variable " + varName + " is not of type int");
+        if (!exp.typecheck(typeEnv).equals(new StringType()))
+            throw new TypeCheckException("readFile: " + exp + " is not a string");
+        return typeEnv;
+    }
+
     @Override
     public Optional<PrgState> execute(PrgState state) throws MyException {
         var symTable = state.getSymTable();

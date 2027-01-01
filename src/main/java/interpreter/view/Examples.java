@@ -4,6 +4,7 @@ import interpreter.model.exp.*;
 import interpreter.model.stmt.*;
 import interpreter.model.type.*;
 import interpreter.model.value.*;
+import java.util.List;
 
 public class Examples {
     private static IStmt sequence(IStmt... statements) {
@@ -146,4 +147,18 @@ public class Examples {
                                     new IfStmt(new RelationalExp(Relop.LT, new VarExp("a"), new VarExp("b")),
                                             new PrintStmt(new VarExp("a")),
                                             new PrintStmt(new VarExp("b")))))));
+
+    // Ex12 (ill-typed): int v; v = true
+    public static final IStmt EX12 = sequence(
+            new VarDeclStmt("v", new IntType()),
+            new AssignStmt("v", new ValueExp(new BoolValue(true))));
+
+    // Ex13 (ill-typed): Ref int a; new(a, true)
+    public static final IStmt EX13 = sequence(
+            new VarDeclStmt("a", new RefType(new IntType())),
+            new NewStmt("a", new ValueExp(new BoolValue(true))));
+
+    public static List<IStmt> all() {
+        return List.of(EX1, EX2, EX3, EX4, EX5, EX6, EX7, EX8, EX9, EX10, EX11, EX12, EX13);
+    }
 }
